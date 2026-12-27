@@ -5,163 +5,301 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analytics Project: simulations</title>
 <meta name="description" content="Simulations and demos used in the MBA Business Analytics course Analytics Project, organised by workshop and week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f5f8; --surface:#ffffff; --ink:#16213a; --muted:#566077; --rule:#d3dae5;
-  --live:#0f766e; --live-ink:#ffffff; --pending:#9aa4b5; --focus:#1d4ed8;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --cobalt:#2340e8; --cobalt-deep:#1a2fb8; --amber:#ffc233; --mint:#14b98a;
+  --paper:#f6f7fc; --surface:#ffffff; --ink:#101a4a; --muted:#5a6390; --rule:#d9ddf0; --chip:#eceffb;
+  --p0:#7b86b8; --p1:#ffc233; --p2:#2340e8; --p3:#14b98a; --n1:#b57b00; --n3:#0b8a66;
+  --focus:#101a4a;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0f1522; --surface:#151d2e; --ink:#e7ecf5; --muted:#9aa6bc; --rule:#27324a;
-        --live:#3fc1b5; --live-ink:#06201d; --pending:#4b5872; --focus:#8ab4ff;}
+  :root{--paper:#0b1030; --surface:#131a48; --ink:#eef0ff; --muted:#a3abd6; --rule:#252e66; --chip:#1b2457;
+        --p0:#8e98cf; --p2:#6f86ff; --n1:#ffc233; --n3:#2bd4a0; --focus:#ffc233;}
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:48px 24px 72px}
-header h1{font:600 clamp(2rem,5vw,3.25rem)/1.1 var(--serif);letter-spacing:-.01em;margin:0 0 12px}
-header p{margin:0;max-width:56ch;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 
-.strip{margin:36px 0 8px;display:flex;gap:4px}
-.strip a{flex:1 1 0;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;
-  font-size:.8rem;font-weight:600;text-decoration:none;border-radius:3px}
-.strip a.live{background:var(--live);color:var(--live-ink)}
-.strip a.pending{border:1.5px dashed var(--pending);color:var(--muted)}
-.strip-note{margin:0 0 28px;font-size:.9rem;color:var(--muted)}
+/* hero */
+.hero{background:var(--cobalt);color:#fff;position:relative;overflow:hidden}
+.hero-in{max-width:1120px;margin:0 auto;padding:56px 24px 28px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font:800 clamp(2.8rem,8vw,5.6rem)/.95 var(--display);letter-spacing:-.03em;margin:0 0 20px}
+.hero .sub{margin:0 0 24px;max-width:46ch;font-size:1.1rem;color:#dfe5ff}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding:0;list-style:none}
+.stats li{font-size:.95rem;color:#dfe5ff}
+.stats b{font:800 2rem/1 var(--display);color:var(--amber);margin-right:8px}
+.plot{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 12px 8px;position:relative}
+.plot svg{display:block;width:100%;height:auto;touch-action:none}
+.plot output{position:absolute;left:20px;top:16px;font:800 1.5rem/1 var(--display);color:var(--amber)}
+.plot p{margin:6px 4px 2px;font-size:.85rem;color:#dfe5ff}
+.pt{fill:#fff;cursor:grab}
+.pt:active{cursor:grabbing}
+.res{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:3 3}
+.fit{stroke:var(--amber);stroke-width:3;stroke-linecap:round}
+.grid{stroke:rgba(255,255,255,.14);stroke-width:1}
 
-.search{display:block;margin:0 0 8px}
-.search span{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
-.search input{width:100%;max-width:420px;font:inherit;color:var(--ink);background:var(--surface);
-  border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+/* journey track */
+.track{max-width:1120px;margin:0 auto;padding:12px 24px 36px;display:flex;gap:14px;align-items:flex-start}
+.tg{min-width:0}
+.tg .nodes{display:flex;gap:6px}
+.tg .cap{display:block;margin-top:8px;font-size:.75rem;line-height:1.25;color:#cdd5ff;border-top:2px solid rgba(255,255,255,.3);padding-top:6px}
+.node{flex:1 1 0;min-width:0;max-width:46px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:700 .85rem/1 var(--display);text-decoration:none}
+.node.live{background:var(--amber);color:#101a4a}
+.node.pending{border:2px dashed rgba(255,255,255,.5);color:#dfe5ff}
+.node:hover{transform:translateY(-2px)}
 
-#list{margin-top:16px;border-top:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:190px 1fr;gap:8px 32px;padding:24px 0;border-bottom:1px solid var(--rule)}
-.row[hidden]{display:none}
-.when strong{display:block;font-size:1.05rem}
-.when span{color:var(--muted);font-size:.9rem}
-.what h2{font:600 1.35rem/1.25 var(--serif);margin:0 0 6px}
-.tags{margin:0 0 14px;color:var(--muted);font-size:.9rem}
-.sims{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.sims a{font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:3px;color:var(--live)}
-.sims p{margin:2px 0 0;color:var(--muted);font-size:.92rem;max-width:68ch}
-.empty{margin:0;color:var(--muted);font-size:.95rem}
-.row.pending .when strong,.row.pending h2{color:var(--muted)}
-#none{margin:24px 0 0;color:var(--muted)}
-footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+/* toolbar */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar input{flex:1 1 240px;max-width:380px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--rule);border-radius:999px;padding:9px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border:1.5px solid transparent;border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
+/* content */
+main{max-width:1120px;margin:0 auto;padding:12px 24px 64px}
+.group{margin-top:48px}
+.group[hidden],.week[hidden]{display:none}
+.gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding-left:16px;border-left:8px solid var(--gc);margin-bottom:8px}
+.gh h2{font:800 clamp(1.6rem,3.5vw,2.3rem)/1.1 var(--display);letter-spacing:-.02em;margin:0}
+.gh span{color:var(--muted);font-size:.95rem}
+.week{display:grid;grid-template-columns:128px 1fr;gap:4px 28px;padding:26px 0;border-bottom:1px solid var(--rule)}
+.num{display:flex;flex-direction:column}
+.wn{font:800 clamp(3rem,6vw,4.6rem)/.9 var(--display);letter-spacing:-.04em;color:var(--gn)}
+.wn.word{font-size:1.5rem;letter-spacing:-.01em;line-height:1.1;color:var(--ink)}
+.ws{margin-top:6px;font-size:.85rem;color:var(--muted)}
+.body h3{font:700 1.4rem/1.25 var(--display);margin:0 0 10px;letter-spacing:-.01em}
+.latest{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--amber);color:#101a4a;font:700 .75rem/1.6 var(--sans);letter-spacing:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tag{background:transparent;border:1.5px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:.82rem;color:var(--muted)}
+.tag:hover{border-color:var(--ink);color:var(--ink)}
+.sims{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sim{display:flex;flex-direction:column;height:100%;text-decoration:none;background:var(--surface);border:1.5px solid var(--rule);
+  border-top:5px solid var(--gc);border-radius:10px;padding:14px 16px 12px;transition:transform .15s,border-color .15s}
+.sim:hover{transform:translateY(-3px);border-color:var(--gc)}
+.sim-t{font:700 1.05rem/1.3 var(--display)}
+.sim-d{margin-top:4px;color:var(--muted);font-size:.9rem}
+.sim-o{margin-top:auto;padding-top:12px;font-size:.85rem;font-weight:700;color:var(--cobalt)}
+@media (prefers-color-scheme:dark){.sim-o{color:var(--amber)}}
+.week.solo,.week.pending.solo{grid-template-columns:1fr}
+.week.pending{padding:14px 0;grid-template-columns:128px 1fr;align-items:center}
+.week.pending .wn{font-size:1.6rem;color:var(--p0)}
+.week.pending .ws{display:none}
+.week.pending h3{font:600 1rem/1.3 var(--sans);color:var(--muted);margin:0}
+.week.pending .soon{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+#none{margin:40px 0;color:var(--muted);font-size:1.05rem}
+footer{max-width:1120px;margin:0 auto;padding:0 24px 48px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:860px){
+  .hero-in{grid-template-columns:1fr;padding-top:40px;gap:28px}
+}
 @media (max-width:640px){
-  .wrap{padding:32px 16px 56px}
-  .row{grid-template-columns:1fr}
-  .strip a{height:34px;font-size:.7rem}
+  .hero-in,.track,.bar-in,main,footer{padding-left:16px;padding-right:16px}
+  .track{gap:8px}
+  .node{font-size:.7rem}
+  .tg .nodes{gap:3px}
+  .tg .cap{font-size:.65rem}
+  .tg.single .cap{visibility:hidden}
+  .week,.week.pending{grid-template-columns:1fr}
+  .num{flex-direction:row;align-items:baseline;gap:12px}
+  .wn{font-size:2.6rem}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 id="course-title">Analytics Project</h1>
-    <p id="course-sub"></p>
-  </header>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1 id="course-title">Analytics Project</h1>
+      <p class="sub" id="course-sub"></p>
+      <ul class="stats" id="stats"></ul>
+    </div>
+    <div class="plot">
+      <svg id="plot" viewBox="0 0 420 270" role="img" aria-label="Scatter plot with a regression line. Drag any point to see the line and R squared change."></svg>
+      <output id="r2" for="plot"></output>
+      <p>Drag any point and watch the regression line refit.</p>
+    </div>
+  </div>
+  <nav class="track" id="track" aria-label="Course journey"></nav>
+</header>
 
-  <nav class="strip" id="strip" aria-label="Progress through the course"></nav>
-  <p class="strip-note" id="strip-note"></p>
-
-  <label class="search">
-    <span>Search simulations, topics or weeks</span>
-    <input id="q" type="search" autocomplete="off">
-  </label>
-
-  <main id="list"></main>
-  <p id="none" hidden>No matches. Try a different word, or clear the search box.</p>
-  <footer>Simulations open in a new tab. This page updates itself when new files are uploaded to the repository.</footer>
+<div class="bar">
+  <div class="bar-in">
+    <input id="q" type="search" placeholder="Search by topic, week or simulation" aria-label="Search simulations, topics or weeks" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
 </div>
+
+<main id="list"></main>
+<p id="none" hidden style="max-width:1120px;margin:0 auto;padding:0 24px">Nothing matches. Clear the search box or choose another filter.</p>
+<footer>Simulations open in a new tab. This page updates itself when new files are uploaded to the repository.</footer>
 
 <script>
 const DATA = /*__DATA__*/null;
 
 (function () {
   const $ = (id) => document.getElementById(id);
-  const el = (tag, cls, text) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   if (!DATA) { $("list").textContent = "Index data is missing. Run build_index.py to generate this page."; return; }
 
   const course = DATA.course || {};
   if (course.title) { $("course-title").textContent = course.title; document.title = course.title + ": simulations"; }
   $("course-sub").textContent = course.subtitle || "";
 
-  const weeks = DATA.weeks.slice();
-  const extras = DATA.extras || [];
-  const sections = weeks.map((w) => ({
-    id: w.folder, label: w.label || ("Week " + w.n), sessions: w.sessions, title: w.title,
-    tags: w.tags || [], sims: w.sims || [], short: w.n === 0 ? "Ws" : String(w.n)
+  /* ---------- groups: workshop, three project phases, extras ---------- */
+  const PHASES = [
+    { key: "workshop", title: "Workshop", note: "Before Session 1", color: "var(--p0)", cap: "Workshop", test: (n) => n === 0 },
+    { key: "p1", title: "Discover and frame", note: "Weeks 1 to 3", color: "var(--p1)", numc: "var(--n1)", cap: "Discover and frame", test: (n) => n >= 1 && n <= 3 },
+    { key: "p2", title: "Build and validate", note: "Weeks 4 to 7", color: "var(--p2)", cap: "Build and validate", test: (n) => n >= 4 && n <= 7 },
+    { key: "p3", title: "Deploy, challenge and communicate", note: "Weeks 8 to 10", color: "var(--p3)", numc: "var(--n3)", cap: "Deploy and communicate", test: (n) => n >= 8 }
+  ];
+  const sections = DATA.weeks.map((w) => ({
+    id: w.folder, n: w.n, label: w.label || ("Week " + w.n), sessions: w.sessions || "", title: w.title,
+    tags: w.tags || [], sims: w.sims || [], group: (PHASES.find((p) => p.test(w.n)) || PHASES[3]).key
   }));
-  if (extras.length) sections.push({ id: "extras", label: "Extras", sessions: "", title: "Additional simulations", tags: [], sims: extras, short: "+" });
+  const extras = DATA.extras || [];
+  if (extras.length) sections.push({ id: "extras", n: -1, label: "Extras", sessions: "", title: "Additional simulations", tags: [], sims: extras, group: "extras" });
+  const groups = PHASES.concat(extras.length ? [{ key: "extras", title: "Extras", note: "Not tied to one week", color: "var(--p0)", cap: "Extras" }] : []);
 
-  // progress strip
-  const strip = $("strip");
-  let live = 0, total = 0;
-  sections.forEach((s) => {
-    const a = el("a", s.sims.length ? "live" : "pending", s.short);
-    a.href = "#" + s.id;
-    a.title = s.label + ": " + s.title;
-    a.setAttribute("aria-label", s.label + ", " + (s.sims.length ? s.sims.length + " simulations" : "nothing uploaded yet"));
-    strip.appendChild(a);
-    if (s.id !== "extras") { total++; if (s.sims.length) live++; }
-  });
-  const count = sections.reduce((n, s) => n + s.sims.length, 0);
-  $("strip-note").textContent = live + " of " + total + " sections have simulations (" + count + " in total). Filled blocks are available now.";
+  const liveSections = sections.filter((s) => s.sims.length);
+  const regular = liveSections.filter((s) => s.n >= 0);
+  const latest = regular.length ? regular.reduce((a, b) => (b.n > a.n ? b : a)) : null;
+  const total = sections.filter((s) => s.n >= 0).length;
+  const simCount = sections.reduce((n, s) => n + s.sims.length, 0);
 
-  // rows
-  const list = $("list");
-  const rows = sections.map((s) => {
-    const row = el("section", "row " + (s.sims.length ? "live" : "pending"));
-    row.id = s.id;
-    const when = el("div", "when");
-    when.appendChild(el("strong", "", s.label));
-    if (s.sessions) when.appendChild(el("span", "", s.sessions));
-    const what = el("div", "what");
-    what.appendChild(el("h2", "", s.title));
-    if (s.tags.length) what.appendChild(el("p", "tags", s.tags.join(", ")));
-    if (s.sims.length) {
-      const ul = el("ul", "sims");
-      s.sims.forEach((m) => {
-        const li = el("li");
-        const a = el("a", "", m.title);
-        a.href = encodeURI(m.path); a.target = "_blank"; a.rel = "noopener";
-        li.appendChild(a);
-        if (m.desc) li.appendChild(el("p", "", m.desc));
-        ul.appendChild(li);
-      });
-      what.appendChild(ul);
-    } else {
-      what.appendChild(el("p", "empty", "Nothing uploaded yet. Simulations appear here after this part of the course is taught."));
-    }
-    row.appendChild(when); row.appendChild(what);
-    list.appendChild(row);
-    const hay = [s.label, s.sessions, s.title, s.tags.join(" ")]
-      .concat(s.sims.map((m) => m.title + " " + m.desc)).join(" ").toLowerCase();
-    return { row, hay };
+  /* ---------- stats ---------- */
+  [[simCount, simCount === 1 ? "simulation" : "simulations"], [regular.length, "of " + total + " sections live"]].forEach((x) => {
+    const li = el("li"); li.appendChild(el("b", "", String(x[0]))); li.appendChild(document.createTextNode(x[1])); $("stats").appendChild(li);
   });
 
-  // search
-  $("q").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    let shown = 0;
-    rows.forEach((r) => {
-      const ok = !q || q.split(/\s+/).every((t) => r.hay.includes(t));
-      r.row.hidden = !ok;
-      if (ok) shown++;
+  /* ---------- journey track ---------- */
+  groups.forEach((g) => {
+    const members = sections.filter((s) => s.group === g.key);
+    if (!members.length) return;
+    const box = el("div", "tg" + (members.length === 1 ? " single" : "")); box.style.flex = String(members.length);
+    const nodes = el("div", "nodes");
+    members.forEach((s) => {
+      const a = el("a", "node " + (s.sims.length ? "live" : "pending"), s.n === 0 ? "Ws" : s.n < 0 ? "+" : String(s.n));
+      a.href = "#" + s.id; a.title = s.label + ": " + s.title;
+      a.setAttribute("aria-label", s.label + ", " + (s.sims.length ? s.sims.length + " simulations" : "nothing uploaded yet"));
+      nodes.appendChild(a);
     });
-    $("none").hidden = shown > 0;
+    box.appendChild(nodes); box.appendChild(el("span", "cap", g.cap));
+    $("track").appendChild(box);
   });
+
+  /* ---------- filter chips ---------- */
+  let mode = "all", query = "";
+  const chipDefs = [["all", "All"], ["live", "Available now"], ["p1", "Discover"], ["p2", "Build"], ["p3", "Deploy"]];
+  chipDefs.forEach(([k, label]) => {
+    const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", k === "all" ? "true" : "false");
+    b.addEventListener("click", () => { mode = k; [...$("chips").children].forEach((c) => c.setAttribute("aria-pressed", String(c === b))); apply(); });
+    $("chips").appendChild(b);
+  });
+
+  /* ---------- weeks ---------- */
+  const list = $("list");
+  const items = [];
+  groups.forEach((g) => {
+    const members = sections.filter((s) => s.group === g.key);
+    if (!members.length) return;
+    const sec = el("section", "group"); sec.style.setProperty("--gc", g.color); sec.style.setProperty("--gn", g.numc || g.color);
+    const gh = el("div", "gh"); gh.appendChild(el("h2", "", g.title)); gh.appendChild(el("span", "", g.note)); sec.appendChild(gh);
+    members.forEach((s) => {
+      const live = s.sims.length > 0;
+      const row = el("article", "week " + (live ? "live" : "pending") + (s.n <= 0 ? " solo" : "")); row.id = s.id;
+      const num = el("div", "num");
+      if (s.n > 0) num.appendChild(el("span", "wn", String(s.n)));
+      if (s.sessions && s.n > 0) num.appendChild(el("span", "ws", s.sessions));
+      const body = el("div", "body");
+      const h3 = el("h3", "", s.title);
+      if (latest && s === latest) h3.appendChild(el("span", "latest", "Latest"));
+      body.appendChild(h3);
+      if (live) {
+        if (s.tags.length) {
+          const tg = el("div", "tags");
+          s.tags.forEach((t) => { const b = el("button", "tag", t); b.type = "button"; b.title = "Search for " + t;
+            b.addEventListener("click", () => { $("q").value = t; query = t.toLowerCase(); apply(); window.scrollTo({ top: $("list").offsetTop - 70 }); }); tg.appendChild(b); });
+          body.appendChild(tg);
+        }
+        const ul = el("ul", "sims");
+        s.sims.forEach((m) => {
+          const li = el("li"); const a = el("a", "sim");
+          a.href = encodeURI(m.path); a.target = "_blank"; a.rel = "noopener";
+          a.appendChild(el("span", "sim-t", m.title));
+          if (m.desc) a.appendChild(el("span", "sim-d", m.desc));
+          a.appendChild(el("span", "sim-o", "Open simulation"));
+          li.appendChild(a); ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      } else {
+        body.appendChild(el("p", "soon", "Coming soon"));
+      }
+      if (s.n > 0) row.appendChild(num); row.appendChild(body); sec.appendChild(row);
+      const hay = [s.label, s.sessions, s.title, s.tags.join(" ")].concat(s.sims.map((m) => m.title + " " + m.desc)).join(" ").toLowerCase();
+      items.push({ row, hay, live, group: s.group });
+    });
+    list.appendChild(sec); items.sec = (items.sec || []).concat([{ sec, key: g.key }]);
+  });
+
+  function apply() {
+    const words = query.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    items.forEach((it) => {
+      const okMode = mode === "all" || (mode === "live" && it.live) || it.group === mode;
+      const okQ = words.every((w) => it.hay.includes(w));
+      it.row.hidden = !(okMode && okQ); if (!it.row.hidden) shown++;
+    });
+    items.sec.forEach((g) => { g.sec.hidden = !items.some((it) => it.group === g.key && !it.row.hidden); });
+    $("none").hidden = shown > 0;
+  }
+  $("q").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); apply(); });
+
+  /* ---------- hero: draggable regression ---------- */
+  (function plot() {
+    const svg = $("plot"), NS = "http://www.w3.org/2000/svg", W = 420, H = 270, PAD = 22;
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    let seed = 11; const rnd = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = 1; i <= 3; i++) svg.appendChild(mk("line", { class: "grid", x1: PAD, x2: W - PAD, y1: PAD + i * ((H - 2 * PAD) / 4), y2: PAD + i * ((H - 2 * PAD) / 4) }));
+    const pts = [];
+    for (let i = 0; i < 24; i++) { const x = PAD + 20 + rnd() * (W - 2 * PAD - 40); const y = H - PAD - 24 - (x - PAD) * 0.5 + (rnd() - .5) * 90; pts.push({ x, y: Math.min(H - PAD, Math.max(PAD + 28, y)) }); }
+    const resG = mk("g", {}), fit = mk("line", { class: "fit" }), ptG = mk("g", {});
+    svg.appendChild(resG); svg.appendChild(fit); svg.appendChild(ptG);
+    const resEls = pts.map(() => { const l = mk("line", { class: "res" }); resG.appendChild(l); return l; });
+    const dots = pts.map((p, i) => {
+      const g = mk("g", {}); const c = mk("circle", { class: "pt", r: 7 }); const hit = mk("circle", { r: 16, fill: "transparent", style: "cursor:grab" });
+      g.appendChild(c); g.appendChild(hit); ptG.appendChild(g);
+      hit.addEventListener("pointerdown", (e) => { hit.setPointerCapture(e.pointerId); hit.dataset.drag = "1"; });
+      hit.addEventListener("pointerup", () => { hit.dataset.drag = ""; });
+      hit.addEventListener("pointermove", (e) => {
+        if (!hit.dataset.drag) return;
+        const r = svg.getBoundingClientRect(); const k = W / r.width;
+        p.x = Math.min(W - PAD, Math.max(PAD, (e.clientX - r.left) * k)); p.y = Math.min(H - PAD, Math.max(PAD, (e.clientY - r.top) * k)); draw();
+      });
+      return { c, hit };
+    });
+    function draw() {
+      const n = pts.length, mx = pts.reduce((a, p) => a + p.x, 0) / n, my = pts.reduce((a, p) => a + p.y, 0) / n;
+      let sxx = 0, sxy = 0, syy = 0; pts.forEach((p) => { sxx += (p.x - mx) ** 2; sxy += (p.x - mx) * (p.y - my); syy += (p.y - my) ** 2; });
+      const b = sxx ? sxy / sxx : 0, a = my - b * mx; let sse = 0;
+      pts.forEach((p, i) => { const fy = a + b * p.x; sse += (p.y - fy) ** 2;
+        dots[i].c.setAttribute("cx", p.x); dots[i].c.setAttribute("cy", p.y); dots[i].hit.setAttribute("cx", p.x); dots[i].hit.setAttribute("cy", p.y);
+        resEls[i].setAttribute("x1", p.x); resEls[i].setAttribute("x2", p.x); resEls[i].setAttribute("y1", p.y); resEls[i].setAttribute("y2", fy); });
+      fit.setAttribute("x1", PAD); fit.setAttribute("y1", a + b * PAD); fit.setAttribute("x2", W - PAD); fit.setAttribute("y2", a + b * (W - PAD));
+      $("r2").textContent = "R\u00b2 " + (syy ? Math.max(0, 1 - sse / syy) : 0).toFixed(2);
+    }
+    draw();
+  })();
 })();
 </script>
 </body>
