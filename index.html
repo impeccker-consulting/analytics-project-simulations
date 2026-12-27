@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Project: simulations</title>
+<meta name="description" content="Simulations and demos used in the MBA Business Analytics course Analytics Project, organised by workshop and week.">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16213a; --muted:#566077; --rule:#d3dae5;
+  --live:#0f766e; --live-ink:#ffffff; --pending:#9aa4b5; --focus:#1d4ed8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1522; --surface:#151d2e; --ink:#e7ecf5; --muted:#9aa6bc; --rule:#27324a;
+        --live:#3fc1b5; --live-ink:#06201d; --pending:#4b5872; --focus:#8ab4ff;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 24px 72px}
+header h1{font:600 clamp(2rem,5vw,3.25rem)/1.1 var(--serif);letter-spacing:-.01em;margin:0 0 12px}
+header p{margin:0;max-width:56ch;color:var(--muted)}
+
+.strip{margin:36px 0 8px;display:flex;gap:4px}
+.strip a{flex:1 1 0;min-width:0;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:600;text-decoration:none;border-radius:3px}
+.strip a.live{background:var(--live);color:var(--live-ink)}
+.strip a.pending{border:1.5px dashed var(--pending);color:var(--muted)}
+.strip-note{margin:0 0 28px;font-size:.9rem;color:var(--muted)}
+
+.search{display:block;margin:0 0 8px}
+.search span{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+.search input{width:100%;max-width:420px;font:inherit;color:var(--ink);background:var(--surface);
+  border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+
+#list{margin-top:16px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:190px 1fr;gap:8px 32px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.row[hidden]{display:none}
+.when strong{display:block;font-size:1.05rem}
+.when span{color:var(--muted);font-size:.9rem}
+.what h2{font:600 1.35rem/1.25 var(--serif);margin:0 0 6px}
+.tags{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.sims{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sims a{font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:3px;color:var(--live)}
+.sims p{margin:2px 0 0;color:var(--muted);font-size:.92rem;max-width:68ch}
+.empty{margin:0;color:var(--muted);font-size:.95rem}
+.row.pending .when strong,.row.pending h2{color:var(--muted)}
+#none{margin:24px 0 0;color:var(--muted)}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:640px){
+  .wrap{padding:32px 16px 56px}
+  .row{grid-template-columns:1fr}
+  .strip a{height:34px;font-size:.7rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="course-title">Analytics Project</h1>
+    <p id="course-sub"></p>
+  </header>
+
+  <nav class="strip" id="strip" aria-label="Progress through the course"></nav>
+  <p class="strip-note" id="strip-note"></p>
+
+  <label class="search">
+    <span>Search simulations, topics or weeks</span>
+    <input id="q" type="search" autocomplete="off">
+  </label>
+
+  <main id="list"></main>
+  <p id="none" hidden>No matches. Try a different word, or clear the search box.</p>
+  <footer>Simulations open in a new tab. This page updates itself when new files are uploaded to the repository.</footer>
+</div>
+
+<script>
+const DATA = {"course": {"title": "Analytics Project", "subtitle": "MBA (Business Analytics), SBM-NMIMS. Simulations and demos used in class."}, "weeks": [{"n": 0, "folder": "workshop", "label": "Workshop", "sessions": "Before Session 1", "title": "Analytics workshop", "tags": ["Hands-on"], "sims": []}, {"n": 1, "folder": "week-01-introduction-and-domains", "label": "Week 1", "sessions": "Sessions 1-2", "title": "Introduction, Gen AI in analytics projects and domain immersion", "tags": ["Project lifecycle", "CRISP-ML(Q)", "Gen AI"], "sims": []}, {"n": 2, "folder": "week-02-problem-framing-and-genai-tools", "label": "Week 2", "sessions": "Sessions 3-4", "title": "Problem framing and Gen AI as research and coding partner", "tags": ["Issue trees", "KPIs", "Prompting"], "sims": []}, {"n": 3, "folder": "week-03-data-requirements-and-proposal", "label": "Week 3", "sessions": "Sessions 5-6", "title": "Data requirements, privacy and proposal review", "tags": ["Data audit", "DPDP Act", "Proposal"], "sims": []}, {"n": 4, "folder": "week-04-data-engineering-and-eda", "label": "Week 4", "sessions": "Sessions 7-8", "title": "Data engineering, exploratory analysis and feature engineering", "tags": ["SQL and Python pipelines", "EDA", "Feature engineering"], "sims": []}, {"n": 5, "folder": "week-05-modelling-approach-and-sprint-1", "label": "Week 5", "sessions": "Sessions 9-10", "title": "Choosing the analytical approach and modelling sprint 1", "tags": ["Model selection", "Cross-validation", "Baselines"], "sims": []}, {"n": 6, "folder": "week-06-unstructured-data-llms-and-sprint-2", "label": "Week 6", "sessions": "Sessions 11-12", "title": "Unstructured data, LLMs and modelling sprint 2", "tags": ["Text analytics", "RAG", "Hyperparameter tuning"], "sims": []}, {"n": 7, "folder": "week-07-validation-explainability-and-interim", "label": "Week 7", "sessions": "Sessions 13-14", "title": "Validation, explainability and interim review", "tags": ["SHAP and LIME", "Fairness", "Model card"], "sims": []}, {"n": 8, "folder": "week-08-deployment-and-prototype", "label": "Week 8", "sessions": "Sessions 15-16", "title": "From notebook to product and prototype build", "tags": ["APIs", "Streamlit", "MLOps"], "sims": []}, {"n": 9, "folder": "week-09-responsible-ai-and-storytelling", "label": "Week 9", "sessions": "Sessions 17-18", "title": "Responsible AI, red teaming and business storytelling", "tags": ["Red teaming", "ROI", "Data storytelling"], "sims": []}, {"n": 10, "folder": "week-10-final-presentations", "label": "Week 10", "sessions": "Sessions 19-20", "title": "Final presentations", "tags": ["Demo", "Viva"], "sims": []}], "extras": []};
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  if (!DATA) { $("list").textContent = "Index data is missing. Run build_index.py to generate this page."; return; }
+
+  const course = DATA.course || {};
+  if (course.title) { $("course-title").textContent = course.title; document.title = course.title + ": simulations"; }
+  $("course-sub").textContent = course.subtitle || "";
+
+  const weeks = DATA.weeks.slice();
+  const extras = DATA.extras || [];
+  const sections = weeks.map((w) => ({
+    id: w.folder, label: w.label || ("Week " + w.n), sessions: w.sessions, title: w.title,
+    tags: w.tags || [], sims: w.sims || [], short: w.n === 0 ? "Ws" : String(w.n)
+  }));
+  if (extras.length) sections.push({ id: "extras", label: "Extras", sessions: "", title: "Additional simulations", tags: [], sims: extras, short: "+" });
+
+  // progress strip
+  const strip = $("strip");
+  let live = 0, total = 0;
+  sections.forEach((s) => {
+    const a = el("a", s.sims.length ? "live" : "pending", s.short);
+    a.href = "#" + s.id;
+    a.title = s.label + ": " + s.title;
+    a.setAttribute("aria-label", s.label + ", " + (s.sims.length ? s.sims.length + " simulations" : "nothing uploaded yet"));
+    strip.appendChild(a);
+    if (s.id !== "extras") { total++; if (s.sims.length) live++; }
+  });
+  const count = sections.reduce((n, s) => n + s.sims.length, 0);
+  $("strip-note").textContent = live + " of " + total + " sections have simulations (" + count + " in total). Filled blocks are available now.";
+
+  // rows
+  const list = $("list");
+  const rows = sections.map((s) => {
+    const row = el("section", "row " + (s.sims.length ? "live" : "pending"));
+    row.id = s.id;
+    const when = el("div", "when");
+    when.appendChild(el("strong", "", s.label));
+    if (s.sessions) when.appendChild(el("span", "", s.sessions));
+    const what = el("div", "what");
+    what.appendChild(el("h2", "", s.title));
+    if (s.tags.length) what.appendChild(el("p", "tags", s.tags.join(", ")));
+    if (s.sims.length) {
+      const ul = el("ul", "sims");
+      s.sims.forEach((m) => {
+        const li = el("li");
+        const a = el("a", "", m.title);
+        a.href = encodeURI(m.path); a.target = "_blank"; a.rel = "noopener";
+        li.appendChild(a);
+        if (m.desc) li.appendChild(el("p", "", m.desc));
+        ul.appendChild(li);
+      });
+      what.appendChild(ul);
+    } else {
+      what.appendChild(el("p", "empty", "Nothing uploaded yet. Simulations appear here after this part of the course is taught."));
+    }
+    row.appendChild(when); row.appendChild(what);
+    list.appendChild(row);
+    const hay = [s.label, s.sessions, s.title, s.tags.join(" ")]
+      .concat(s.sims.map((m) => m.title + " " + m.desc)).join(" ").toLowerCase();
+    return { row, hay };
+  });
+
+  // search
+  $("q").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach((r) => {
+      const ok = !q || q.split(/\s+/).every((t) => r.hay.includes(t));
+      r.row.hidden = !ok;
+      if (ok) shown++;
+    });
+    $("none").hidden = shown > 0;
+  });
+})();
+</script>
+</body>
+</html>
